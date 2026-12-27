@@ -1,0 +1,199 @@
+---
+import { company, quotes, trips, whatsapp } from '../data/krish';
+import Arrow from './Arrow.astro';
+---
+
+<section id="trips" class="section" aria-labelledby="trips-title">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="trips-title">Come along</h2>
+      <p>
+        Krish takes small groups to the places he loves through his company, <a href={company.url}>{company.name}</a>.
+        A host travels with you the whole way, and most people arrive on their own.
+      </p>
+    </div>
+
+    <ul class="trips">
+      {
+        trips.map((trip) => (
+          <li>
+            <div class="sign">
+              <h3 class="visually-hidden">{trip.name}</h3>
+              <ul aria-hidden="true">
+                {trip.stops.map((stop) => (
+                  <li>
+                    <span class="arrow">
+                      <Arrow dir={stop.arrow} size="100%" />
+                    </span>
+                    <span class="stop">{stop.name}</span>
+                    <span class="hindi">{stop.hindi}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="below">
+              <p>
+                <strong>{trip.season}.</strong> {trip.note}
+              </p>
+              <a class="button" href={trip.url}>
+                <span>
+                  See this trip<span class="visually-hidden">: {trip.name}</span>
+                </span>
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="more">
+      Somewhere else in mind? See <a href={company.upcoming}>all upcoming trips</a>, <a href={company.international}
+        >trips abroad</a
+      >, or <a href={whatsapp('Hi Krish! I’d like to plan a private trip.')}>ask about a private one</a>.
+    </p>
+
+    <div class="quotes">
+      {
+        quotes.map((q) => (
+          <figure>
+            <blockquote>{q.text}</blockquote>
+            <figcaption>
+              <strong>{q.name}</strong> {q.detail}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .intro p {
+    max-width: var(--measure);
+    font-size: clamp(1.1875rem, 1.5vw, 1.3125rem);
+  }
+  .trips {
+    display: grid;
+    gap: 3rem clamp(1.5rem, 3vw, 3rem);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  /* A national highway direction board, posts and all. */
+  .sign {
+    position: relative;
+    z-index: 0;
+    margin-bottom: 2.25rem;
+    padding: clamp(1.6rem, 3.5vw, 2.75rem) clamp(1.25rem, 3.5vw, 2.75rem);
+    border-radius: var(--board);
+    background: var(--green);
+    box-shadow: inset 0 0 0 6px var(--green), inset 0 0 0 9px #fff;
+    color: #fff;
+  }
+  .sign::before,
+  .sign::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 100%;
+    width: 12px;
+    height: 2.25rem;
+    background: linear-gradient(90deg, #8b9094, #c5cacc 45%, #8b9094);
+  }
+  .sign::before {
+    left: 18%;
+  }
+  .sign::after {
+    right: 18%;
+  }
+  .sign ul {
+    display: grid;
+    gap: clamp(0.65rem, 1.4vw, 1.1rem);
+  }
+  .sign li {
+    display: grid;
+    grid-template-columns: 1.1em 1fr auto;
+    align-items: center;
+    gap: 0.4em;
+    font-size: clamp(2rem, 4.1vw, 3.25rem);
+    line-height: 1;
+  }
+  .arrow {
+    width: 0.82em;
+  }
+  .stop {
+    padding-top: 0.14em;
+    font-weight: 700;
+    font-stretch: 80%;
+  }
+  .sign .hindi {
+    padding-top: 0.14em;
+    font-size: 0.72em;
+  }
+  .below {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 3px solid var(--text);
+  }
+  .below p {
+    flex: 1 1 15rem;
+  }
+  .more {
+    max-width: 44rem;
+    margin-top: 3rem;
+  }
+
+  /* The yellow boards that line mountain roads. */
+  .quotes {
+    display: grid;
+    gap: 2.5rem clamp(1.5rem, 3vw, 3rem);
+    margin-top: clamp(3.5rem, 7vw, 6rem);
+  }
+  .quotes figure {
+    display: flex;
+    flex-direction: column;
+  }
+  blockquote {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: clamp(1.75rem, 3.5vw, 3rem) clamp(1.5rem, 3.5vw, 3rem) clamp(1.5rem, 3.2vw, 2.75rem);
+    border-radius: var(--board);
+    background: var(--yellow);
+    box-shadow: inset 0 0 0 6px var(--yellow), inset 0 0 0 9px #15161a;
+    color: #15161a;
+    font-size: clamp(1.4rem, 2.1vw, 1.85rem);
+    font-weight: 700;
+    font-stretch: 80%;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+  }
+  figcaption {
+    margin-top: 1rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  figcaption strong {
+    display: block;
+    color: var(--text);
+  }
+
+  @media (min-width: 60rem) {
+    .intro {
+      grid-template-columns: 1.32fr 1fr;
+      align-items: end;
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+    .trips,
+    .quotes {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import riders from '../assets/photos/pushkar-riders.jpg';
+import camels from '../assets/photos/pushkar-camels.jpg';
+import camera from '../assets/photos/krish-camera.jpg';
+import jaipur from '../assets/photos/krish-jaipur.jpg';
+import { followers, instagram, social } from '../data/krish';
+
+const youtube = social[2];
+const photos = [
+  {
+    src: riders,
+    alt: 'A man in a red turban rides a camel through the fairground while others lead the way on foot.',
+    caption: 'Riders at the Pushkar Camel Fair, by Krish',
+  },
+  {
+    src: camels,
+    alt: 'A herder wrapped in a shawl holds the reins of four camels against a pale sky.',
+    caption: 'Pushkar Camel Fair, by Krish',
+  },
+  {
+    src: camera,
+    alt: 'Krish holds a camera to his eye, washed in low golden light.',
+    caption: 'Krish at work in Pushkar',
+  },
+  {
+    src: jaipur,
+    alt: 'Krish walks along a stone terrace with the city spread out in haze below.',
+    caption: 'At Surya Mandir, above Jaipur',
+  },
+];
+---
+
+<section id="photos" class="section" aria-labelledby="photos-title">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="photos-title">What he brings back</h2>
+      <p>
+        Krish films and photographs as he goes. The newest is always on Instagram, where {followers} people follow along.
+      </p>
+      <div class="actions">
+        <a class="button" href={instagram.url}>{instagram.handle}</a>
+        <a class="button button--line" href={youtube.url}>YouTube</a>
+      </div>
+    </div>
+    <ul tabindex="0" aria-label="Photos">
+      {
+        photos.map((photo) => (
+          <li>
+            <figure>
+              <Image src={photo.src} alt={photo.alt} quality={82} />
+              <figcaption>{photo.caption}</figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-top: 0;
+  }
+  .intro {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .intro p {
+    max-width: 30rem;
+  }
+  ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(68vw, 17.5rem);
+    gap: 1rem;
+    margin-top: 2.5rem;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  li {
+    scroll-snap-align: start;
+  }
+  img {
+    width: 100%;
+    aspect-ratio: 9 / 14;
+    object-fit: cover;
+  }
+  li:nth-child(3) img {
+    object-position: 58% 50%;
+  }
+  figcaption {
+    margin-top: 0.65rem;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  @media (min-width: 60rem) {
+    .intro {
+      grid-template-columns: 1.32fr 1fr;
+      align-items: end;
+      gap: 1.5rem clamp(2rem, 4vw, 4rem);
+    }
+    h2 {
+      grid-row: span 2;
+    }
+    ul {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-columns: auto;
+      gap: clamp(1rem, 2vw, 2rem);
+      overflow: visible;
+    }
+  }
+</style>

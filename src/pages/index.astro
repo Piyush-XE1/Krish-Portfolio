@@ -1,0 +1,29 @@
+---
+import Contact from '../components/Contact.astro';
+import Distance from '../components/Distance.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Photos from '../components/Photos.astro';
+import RoadNav from '../components/RoadNav.astro';
+import Story from '../components/Story.astro';
+import Trips from '../components/Trips.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Krish Yadav | Travel creator and trip host from Jaipur"
+  description="Krish Yadav left a career in cybersecurity for the road. 24 Indian states, 50+ group trips led, and founder of The Wandering Nomads. Travel or work with him."
+>
+  <Header />
+  <main id="main">
+    <Hero />
+    <Story />
+    <Distance />
+    <Trips />
+    <Photos />
+    <Contact />
+  </main>
+  <Footer />
+  <RoadNav home />
+</Base>

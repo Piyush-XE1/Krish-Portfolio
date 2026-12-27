@@ -1,0 +1,241 @@
+---
+import { contact, reasons } from '../data/krish';
+import { path } from '../data/paths';
+---
+
+<section id="contact" class="section" aria-labelledby="contact-title">
+  <div class="wrap grid">
+    <div>
+      <h2 id="contact-title">Talk to Krish</h2>
+      <p class="lead">Messages reach Krish and The Wandering Nomads team on WhatsApp. A real person replies, usually the same day.</p>
+      <dl>
+        <div>
+          <dt>Call</dt>
+          <dd><a href={`tel:+${contact.phone}`}>{contact.phoneLabel}</a></dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd>
+        </div>
+        <div>
+          <dt>Based in</dt>
+          <dd>Jaipur, Rajasthan</dd>
+        </div>
+      </dl>
+      <a class="save" href={path('/krish-yadav.vcf')} download="krish-yadav.vcf">Save to your contacts</a>
+    </div>
+
+    <form action={`https://wa.me/${contact.phone}`} method="get" data-contact>
+      <fieldset>
+        <legend>What’s it about?</legend>
+        <div class="reasons">
+          {
+            reasons.map((reason, i) => (
+              <label>
+                <input type="radio" name="" value={reason.id} data-message={reason.message} checked={i === 0} />
+                <span>{reason.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <label class="field">
+        <span>Your name</span>
+        <input type="text" autocomplete="name" maxlength="80" data-name-field />
+      </label>
+      <label class="field">
+        <span>Your message</span>
+        <textarea name="text" rows="4" maxlength="1200" data-text></textarea>
+      </label>
+      <p class="error" role="alert" data-error hidden>Write a line or two first, so Krish knows what to reply to.</p>
+      <div class="actions">
+        <button class="button" type="submit">Send on WhatsApp</button>
+        <button class="button button--line" type="button" data-email={contact.email}>Send by email</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .section {
+    background: var(--blue);
+    color: #fff;
+  }
+  .grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  a {
+    color: #fff;
+  }
+  .lead {
+    max-width: 28rem;
+    margin-top: 1.25rem;
+    font-size: clamp(1.1875rem, 1.5vw, 1.3125rem);
+  }
+  dl {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: 2rem;
+  }
+  dt {
+    font-size: 1rem;
+    line-height: 1.3;
+    color: #cfe0f7;
+  }
+  dd {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-stretch: 85%;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .save {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 1rem;
+    font-weight: 600;
+  }
+  /* A blue services board. */
+  form {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 3.5vw, 2.75rem);
+    border-radius: var(--board);
+    background: #fff;
+    color: #15161a;
+    --button: #15161a;
+    --button-text: #fff;
+    --focus: #0a4a9e;
+  }
+  legend,
+  .field span {
+    margin-bottom: 0.35rem;
+    padding: 0;
+    font-weight: 700;
+    font-stretch: 88%;
+  }
+  .reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .reasons label {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+  .reasons input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .reasons span {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.2rem 1rem 0;
+    border: 2px solid #8a9096;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-stretch: 88%;
+    line-height: 1.2;
+  }
+  .reasons input:checked + span {
+    border-color: #0a4a9e;
+    background: #0a4a9e;
+    color: #fff;
+  }
+  .reasons input:focus-visible + span {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .field {
+    display: grid;
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem 0.6rem;
+    border: 2px solid #8a9096;
+    border-radius: var(--radius);
+    background: #fff;
+    line-height: 1.4;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .error {
+    color: #a3180b;
+    font-weight: 600;
+  }
+  .actions .button {
+    flex: 1 1 12rem;
+  }
+
+  @media (min-width: 60rem) {
+    .grid {
+      grid-template-columns: 1fr 1.1fr;
+      column-gap: clamp(3rem, 7vw, 8rem);
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+  if (form) {
+    const name = form.querySelector<HTMLInputElement>('[data-name-field]')!;
+    const text = form.querySelector<HTMLTextAreaElement>('[data-text]')!;
+    const error = form.querySelector<HTMLElement>('[data-error]')!;
+    const radios = [...form.querySelectorAll<HTMLInputElement>('input[type=radio]')];
+    // The radios have no name without JavaScript, so that only the message is sent.
+    radios.forEach((radio) => (radio.name = 'reason'));
+    radios[0].checked = true;
+
+    const compose = () => {
+      const reason = radios.find((radio) => radio.checked);
+      const message = text.value.trim();
+      const reasonLine = reason?.dataset.message ?? '';
+      if (!message && !reasonLine) {
+        error.hidden = false;
+        text.setAttribute('aria-invalid', 'true');
+        text.focus();
+        return null;
+      }
+      const who = name.value.trim();
+      return [who ? `Hi Krish! I’m ${who}.` : 'Hi Krish!', reasonLine, message].filter(Boolean).join(' ');
+    };
+    const clear = () => {
+      error.hidden = true;
+      text.removeAttribute('aria-invalid');
+    };
+    text.addEventListener('input', clear);
+    radios.forEach((radio) => radio.addEventListener('change', clear));
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const message = compose();
+      if (!message) return;
+      window.open(`${form.action}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    });
+
+    form.querySelector<HTMLButtonElement>('[data-email]')!.addEventListener('click', (event) => {
+      const message = compose();
+      if (!message) return;
+      const to = (event.currentTarget as HTMLElement).dataset.email;
+      location.href = `mailto:${to}?subject=${encodeURIComponent('For Krish')}&body=${encodeURIComponent(message)}`;
+    });
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-reason]').forEach((link) =>
+      link.addEventListener('click', () => {
+        const match = radios.find((radio) => radio.value === link.dataset.reason);
+        if (match) match.checked = true;
+        clear();
+      }),
+    );
+  }
+</script>

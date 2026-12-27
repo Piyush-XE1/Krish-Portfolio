@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import latin from '../assets/fonts/anek-latin.woff2?url';
+import { company, contact, person, social } from '../data/krish';
+import { path } from '../data/paths';
+
+interface Props {
+  title: string;
+  description: string;
+  index?: boolean;
+}
+const { title, description, index = true } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const absolute = (p: string) => new URL(path(p), Astro.site).href;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: person.name,
+    alternateName: person.fullName,
+    jobTitle: person.role,
+    description,
+    url: absolute('/'),
+    image: absolute('/press/krish-yadav.jpg'),
+    homeLocation: { '@type': 'Place', name: `${person.city}, ${person.region}, ${person.country}` },
+    worksFor: { '@type': 'Organization', name: company.name, url: company.url },
+    email: contact.email,
+    telephone: `+${contact.phone}`,
+    sameAs: [social[0].url],
+  },
+};
+---
+
+<!doctype html>
+<html lang="en-IN" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch {}
+        if (theme !== 'day' && theme !== 'night') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {index ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#ffc20e" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131418" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href={latin} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={path('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={path('/favicon.ico')} sizes="32x32" />
+    <link rel="apple-touch-icon" href={path('/apple-touch-icon.png')} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={person.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absolute('/og.png')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Krish Yadav, travel creator and trip host from Jaipur" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>
