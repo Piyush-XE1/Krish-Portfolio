@@ -1,0 +1,143 @@
+---
+import { path } from '../data/paths';
+interface Props {
+  plain?: boolean;
+}
+const { plain = false } = Astro.props;
+---
+
+<header class:list={{ plain }}>
+  <div class="wrap row">
+    <a class="home" href={path('/')} aria-label="Krish Yadav, home">
+      <svg viewBox="0 0 20 28" width="20" height="28" aria-hidden="true">
+        <path fill="#fff" d="M0 10h20v17a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1z"></path>
+        <path fill="var(--cap)" d="M0 10.5C0 4 4.5 0 10 0s10 4 10 10.5z"></path>
+      </svg>
+      {plain && <span>Krish Yadav</span>}
+    </a>
+    <div class="links">
+      <a class="kit" href={path('/kit/')}>Media kit</a>
+      <button type="button" class="theme" data-theme-toggle aria-label="Switch to night colours">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path
+            class="moon"
+            fill="currentColor"
+            d="M20.6 14.6A8.8 8.8 0 0 1 9.4 3.4 8.8 8.8 0 1 0 20.6 14.6z"></path>
+          <g class="sun" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"></circle>
+            <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  header {
+    --cap: var(--black);
+    padding-top: var(--safe-top);
+    background: var(--hero);
+    color: var(--hero-text);
+  }
+  :global([data-theme='night']) header,
+  .plain {
+    --cap: var(--yellow);
+  }
+  .plain {
+    background: var(--ground);
+    color: var(--text);
+  }
+  :global([data-theme='day']) .plain .home path:first-child {
+    fill: #b9bfc1;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 4.25rem;
+  }
+  .home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    color: inherit;
+    font-size: 1.375rem;
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 1;
+    text-decoration: none;
+  }
+  .home span {
+    padding-top: 0.2em;
+  }
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .kit {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.2rem 0.5rem 0;
+    color: inherit;
+    font-weight: 700;
+    font-stretch: 88%;
+  }
+  .theme {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.65rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+  }
+  .sun {
+    display: none;
+  }
+  :global([data-theme='night']) .sun {
+    display: block;
+  }
+  :global([data-theme='night']) .moon {
+    display: none;
+  }
+  /* On the home page the photo fills the right side, so stay on the paint. */
+  @media (min-width: 60rem) {
+    header:not(.plain) .row {
+      --gap: clamp(2rem, 4vw, 4rem);
+      --inner: calc(min(100vw, 92rem) - 2 * var(--gutter));
+      padding-right: calc(var(--gutter) + var(--gap) + (var(--inner) - var(--gap)) / 2.32);
+    }
+  }
+  @media print {
+    .links {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const root = document.documentElement;
+  const label = () =>
+    button?.setAttribute(
+      'aria-label',
+      root.dataset.theme === 'night' ? 'Switch to day colours' : 'Switch to night colours',
+    );
+  label();
+  button?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'night' ? 'day' : 'night';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      /* Private mode: the choice lasts for this visit only. */
+    }
+    label();
+  });
+</script>

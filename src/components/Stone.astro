@@ -1,0 +1,64 @@
+---
+/**
+ * A kilometre stone, painted the way national highway stones are:
+ * yellow cap, white face, black letters.
+ */
+interface Props {
+  class?: string;
+}
+---
+
+<div class:list={['stone', Astro.props.class]}>
+  <div class="face">
+    <div class="cap"><slot name="cap" /></div>
+    <div class="body"><slot /></div>
+  </div>
+</div>
+
+<style>
+  .stone {
+    --shape: 50% 50% 3% 3% / 36% 36% 2% 2%;
+    position: relative;
+    width: var(--stone, 10rem);
+    aspect-ratio: 5 / 7;
+    container-type: inline-size;
+    color: #15161a;
+  }
+  /* The unpainted side of the stone. */
+  .stone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--shape);
+    background: #a7aaab;
+    transform: translateX(5%);
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 37% 1fr;
+    border-radius: var(--shape);
+    background: linear-gradient(var(--yellow) 37%, #fff 37%);
+    overflow: hidden;
+    text-align: center;
+  }
+  .cap {
+    display: grid;
+    place-items: center;
+    padding-top: 6cqi;
+    font-size: 13cqi;
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 1;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4cqi 5cqi 3cqi;
+    font-stretch: 75%;
+    line-height: 1;
+  }
+</style>
