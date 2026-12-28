@@ -1,159 +1,92 @@
 ---
 import { Image } from 'astro:assets';
-import portrait from '../assets/photos/krish-mountains.jpg';
-import { home } from '../data/places';
-import { person } from '../data/krish';
-import Arrow from './Arrow.astro';
-import Stone from './Stone.astro';
+import krish from '../assets/krish-camera.jpg';
+import { shoots } from '../data/shoots';
 ---
 
-<section class="hero" aria-labelledby="name">
-  <div class="wrap grid">
-    <h1 id="name"><span>Krish</span> <span>Yadav</span></h1>
-    <div class="intro">
-      <p>{person.lead}</p>
+<section aria-labelledby="title">
+  <div class="wrap">
+    <div class="words">
+      <h1 id="title">Krish Yadav shoots weddings, events and anything else you want to keep.</h1>
+      <p>Photographer and videographer, based in Jaipur.</p>
       <div class="actions">
-        <a class="button" href="#trips">Travel with Krish <Arrow dir="down" size={18} /></a>
-        <a class="button button--line" href="#contact" data-reason="work">Work together</a>
+        <a class="button" href="#book">Book a shoot</a>
+        <a class="button button--line" href="#work">See the work</a>
       </div>
     </div>
-    <div class="photo">
-      <Image
-        src={portrait}
-        alt="Krish in sunglasses and a backpack, standing in a green river valley with snow peaks behind him."
-        widths={[480, 720, 960, 1179]}
-        sizes="(min-width: 60rem) 42vw, 100vw"
-        quality={62}
-        loading="eager"
-        fetchpriority="high"
-      />
-      <div class="stone-spot">
-        <Stone>
-          <Fragment slot="cap">NH 48</Fragment>
-          <span class="hindi">{home.hindi}</span>
-          <strong>{home.name}</strong>
-          <span class="km">0</span>
-        </Stone>
-      </div>
-    </div>
+    <Image
+      src={krish}
+      alt="Krish with a camera to his eye, in low golden light."
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 60rem) 45vw, 100vw"
+      quality={78}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <div class="strip" aria-hidden="true">
+    {shoots.map((s) => <i style={`background:${s.colour}`} />)}
   </div>
 </section>
 
 <style>
-  .hero {
-    background: var(--hero);
-    color: var(--hero-text);
-  }
-  .grid {
+  .wrap {
     display: grid;
-    grid-template-areas: 'name' 'photo' 'intro';
+    gap: 2rem;
+    padding-block: 1.25rem 2rem;
   }
   h1 {
-    grid-area: name;
-    margin-left: -0.03em;
-    font-size: clamp(6rem, 36vw, 15rem);
-    line-height: 0.76;
-    letter-spacing: -0.025em;
-    padding-block: 0.1em 0.09em;
+    font-size: clamp(2.75rem, 12vw, 4.5rem);
   }
-  h1 span {
-    display: block;
-  }
-  .photo {
-    grid-area: photo;
-    position: relative;
-    margin-inline: calc(var(--gutter) * -1);
-  }
-  .photo img {
-    width: 100%;
-    /* Fills the first screen down to the road, so the stone stands on it. */
-    height: clamp(
-      min(88vw, 28rem),
-      calc(100svh - var(--nav) - var(--safe-top) - var(--safe-bottom) - 4.25rem - min(61.5vw, 25.6rem)),
-      150vw
-    );
-    object-fit: cover;
-    object-position: 55% 72%;
-  }
-  .stone-spot {
-    --stone: clamp(6.75rem, 29vw, 9rem);
-    position: absolute;
-    left: var(--gutter);
-    bottom: 0;
-  }
-  .stone-spot .hindi {
-    font-size: 21cqi;
-  }
-  .stone-spot strong {
-    margin-top: 1cqi;
-    font-size: 21cqi;
-    font-weight: 700;
-  }
-  .stone-spot .km {
-    font-size: 34cqi;
-    font-weight: 800;
-    line-height: 0.85;
-    margin-top: 2cqi;
-  }
-  .intro {
-    grid-area: intro;
-    padding-block: 2rem 3.5rem;
-  }
-  .intro p {
-    max-width: 31rem;
-    font-size: clamp(1.25rem, 1.6vw, 1.5rem);
-    line-height: 1.4;
-    color: var(--hero-muted);
+  p {
+    margin-top: 1.25rem;
+    font-size: clamp(1.1875rem, 1.6vw, 1.5rem);
+    line-height: 1.35;
   }
   .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
     margin-top: 1.75rem;
   }
   .actions .button {
     flex: 1 1 auto;
-    padding-inline: 1.1rem;
   }
-
+  img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 55% 20%;
+    animation: expose 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  /* Blown out, then stopped down to the right exposure. */
+  @keyframes expose {
+    from {
+      filter: brightness(2.4) contrast(0.6) saturate(0.4);
+    }
+  }
+  .strip {
+    display: flex;
+    height: clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .strip i {
+    flex: 1;
+  }
   @media (min-width: 60rem) {
-    .grid {
-      grid-template-columns: 1.32fr 1fr;
-      grid-template-rows: 1fr auto;
-      grid-template-areas: 'name photo' 'intro photo';
-      column-gap: clamp(2rem, 4vw, 4rem);
+    .wrap {
+      grid-template-columns: 1.15fr 1fr;
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: end;
     }
     h1 {
-      align-self: end;
-      /* Leaves room for the header, the lead and the road on one screen. */
-      font-size: clamp(11rem, min(24.5vw, calc((100svh - 21rem) / 1.6)), 25rem);
-      padding-block: 0.02em 0.06em;
-    }
-    .photo {
-      margin: calc(-4.25rem - var(--safe-top)) calc(var(--gutter) * -1) 0 0;
+      font-size: clamp(4rem, min(6.6vw, 11.5svh), 7.5rem);
     }
     .actions .button {
       flex: none;
-      padding-inline: 1.5rem;
     }
-    .intro p {
-      max-width: 37rem;
-    }
-    .actions {
-      margin-top: 1.4rem;
-    }
-    .photo img {
-      height: clamp(36rem, calc(100svh - var(--nav)), 60rem);
-      object-position: 55% 78%;
-    }
-    .stone-spot {
-      --stone: clamp(8.5rem, 12.5vw, 12rem);
-      left: calc(var(--stone) * -0.42);
-    }
-    .intro {
-      padding-block: 1rem 2rem;
-    }
-  }
-  @media (min-width: 92rem) {
-    .photo {
-      margin-right: calc((100vw - 92rem) / -2 - var(--gutter));
+    img {
+      height: clamp(28rem, calc(100svh - 4.25rem - 5.75rem), 54rem);
+      aspect-ratio: auto;
     }
   }
 </style>

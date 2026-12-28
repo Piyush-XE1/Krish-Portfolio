@@ -1,49 +1,36 @@
 ---
-import { company, person, social } from '../data/krish';
+import { contact, instagram, person } from '../data/krish';
 import { path } from '../data/paths';
 ---
 
 <footer>
   <div class="wrap">
     <ul>
-      {social.map((s) => <li><a href={s.url} aria-label={`${s.name}, ${s.handle}`}>{s.name === 'YouTube' ? 'YouTube' : s.handle}</a></li>)}
-      <li><a href={company.url}>thewanderingnomads.in</a></li>
-      <li><a href={path('/kit/')}>Media kit</a></li>
+      <li><a href={`tel:+${contact.phone}`}>{contact.phoneLabel}</a></li>
+      <li><a href={instagram.url}>Instagram</a></li>
+      <li><a href={path('/krish-yadav.vcf')} download="krish-yadav.vcf">Save contact</a></li>
       <li><a href={path('/privacy/')}>Privacy</a></li>
     </ul>
-    <p>© {new Date().getFullYear()} {person.fullName}, {person.city}</p>
+    <p>© {new Date().getFullYear()} {person.name}. {person.city}, {person.region}</p>
   </div>
 </footer>
 
 <style>
   footer {
-    padding-block: 2rem calc(var(--nav) + var(--safe-bottom) + 2rem);
+    padding-block: 1.5rem;
     font-size: 1rem;
   }
-  .wrap {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-  }
+  .wrap,
   ul {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 0 1.5rem;
   }
   a {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    color: var(--text);
-  }
-  p {
-    padding-block: 0.6rem;
-    color: var(--muted);
-  }
-  @media print {
-    footer {
-      display: none;
-    }
   }
 </style>
