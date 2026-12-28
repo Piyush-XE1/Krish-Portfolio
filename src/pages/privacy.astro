@@ -1,63 +1,39 @@
 ---
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import RoadNav from '../components/RoadNav.astro';
 import { contact } from '../data/krish';
 import Base from '../layouts/Base.astro';
 ---
 
-<Base
-  title="Privacy | Krish Yadav"
-  description="What this site does with your information. In short: nothing is collected."
->
-  <Header plain />
-  <main id="main" class="wrap">
+<Base title="Privacy | Krish Yadav" description="What this site does with your information. In short: it collects nothing.">
+  <div class="wrap">
     <h1>Privacy</h1>
-    <p class="lead">This site does not collect anything about you. There are no accounts, no ads, no cookies and no visitor tracking.</p>
-
-    <h2>When you write a message</h2>
-    <p>The contact form does not send or store anything itself. It opens WhatsApp or your email app with your words filled in, and nothing goes out until you press send there. From then on, WhatsApp’s or your email provider’s privacy policy applies.</p>
-
-    <h2>What stays on your device</h2>
-    <p>Your choice of day or night colours, if you change it. Clearing the site’s data in your browser removes it.</p>
-
+    <p>This site does not collect anything about you. There are no accounts, no ads and no visitor tracking.</p>
+    <h2>When you book a shoot</h2>
+    <p>The booking form does not send or store anything itself. It opens WhatsApp with your details filled in, and nothing goes out until you press send there. From then on, WhatsApp’s privacy policy applies.</p>
+    <h2>Films</h2>
+    <p>If a film on this site comes from YouTube or Instagram, its cover or player loads from them, and their privacy policy applies when you play it.</p>
     <h2>Hosting</h2>
     <p>Like any website, the company that hosts this one may keep short-lived server logs, which can include IP addresses, to keep the service secure.</p>
-
-    <h2>Questions</h2>
-    <p>Write to <a href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
-    <p class="date">Last updated 27 December 2026</p>
-  </main>
-  <Footer />
-  <RoadNav />
+    <h2>If you are in a photo</h2>
+    <p>If you appear in a photo or film here and would like it taken down, call or message <a href={`https://wa.me/${contact.phone}`}>{contact.phoneLabel}</a>.</p>
+  </div>
 </Base>
 
 <style>
-  main {
-    padding-block: 1.5rem 3rem;
+  .wrap {
+    padding-block: 2rem 5rem;
   }
   h1 {
-    font-size: clamp(4rem, 13vw, 9.5rem);
-    line-height: 0.85;
-    letter-spacing: -0.02em;
+    font-size: clamp(3.25rem, 9vw, 6.5rem);
+    margin-bottom: 1.5rem;
   }
   h2 {
-    margin-top: 2.5rem;
-    font-size: 1.75rem;
-    line-height: 1.1;
-    letter-spacing: 0;
+    margin-top: 2.25rem;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
   }
   p {
     max-width: 40rem;
-    margin-top: 0.5rem;
-  }
-  .lead {
-    margin-top: 1.5rem;
-    font-size: 1.375rem;
-    line-height: 1.4;
-  }
-  .date {
-    margin-top: 2.5rem;
-    color: var(--muted);
+    margin-top: 0.4rem;
   }
 </style>

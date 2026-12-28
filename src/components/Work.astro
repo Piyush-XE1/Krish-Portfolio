@@ -1,0 +1,237 @@
+---
+import { getImage } from 'astro:assets';
+import { photos, shown } from '../data/work';
+
+const pictures = await Promise.all(
+  photos.map(async (p) => {
+    const cap = (w: number) => Math.min(w, p.image.width);
+    const widths = [...new Set([400, 700, 1000].map(cap))];
+    const small = await getImage({ src: p.image, widths, sizes: '(min-width: 60rem) 30vw, 50vw', format: 'webp', quality: 76 });
+    const large = await getImage({ src: p.image, width: cap(2000), format: 'webp', quality: 82 });
+    return { ...p, small, large };
+  }),
+);
+---
+
+<section id="work" aria-labelledby="work-title">
+  <div class:list={['wrap', { few: pictures.length < 4 }]}>
+    <div class="top">
+      <h2 id="work-title">Work</h2>
+      {
+        shown.length > 1 && (
+          <div class="filter" role="group" aria-label="Show" data-filter hidden>
+            <button type="button" aria-pressed="true" data-album="">All</button>
+            {shown.map((a) => (
+              <button type="button" aria-pressed="false" data-album={a.id}>
+                {a.label}
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+    <ul>
+      {
+        pictures.map((p) => (
+          <li data-in={p.album} style={`--ratio:${(p.image.width / p.image.height).toFixed(4)}`}>
+            <a href={p.large.src} data-photo data-caption={p.caption} data-w={p.large.attributes.width} data-h={p.large.attributes.height}>
+              <img
+                src={p.small.src}
+                srcset={p.small.srcSet.attribute}
+                sizes={p.small.attributes.sizes}
+                width={p.image.width}
+                height={p.image.height}
+                alt={p.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <dialog aria-label="Photo" data-viewer>
+    <img alt="" data-big />
+    <p data-text></p>
+    <div class="controls">
+      <button type="button" data-step="-1">Previous</button>
+      <button type="button" data-close>Close</button>
+      <button type="button" data-step="1">Next</button>
+    </div>
+  </dialog>
+</section>
+
+<style>
+  section {
+    padding-block: var(--section);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .filter button {
+    min-height: 2.75rem;
+    padding: 0.25rem 0.9rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    font-weight: 600;
+  }
+  .filter button[aria-pressed='true'] {
+    background: var(--black);
+    color: var(--white);
+  }
+  /* Rows of equal height, each photo keeping its own shape: nothing is cropped. */
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+  }
+  li {
+    --row: clamp(13rem, 30vw, 27rem);
+    flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+    max-width: calc(var(--ratio) * var(--row) * 1.6);
+  }
+  .few li {
+    --row: 15rem;
+    max-width: calc(var(--ratio) * 40rem);
+  }
+  @media (min-width: 60rem) {
+    .few {
+      display: grid;
+      grid-template-columns: 1fr 1.7fr;
+      gap: var(--gap);
+    }
+    .few .top {
+      align-items: start;
+    }
+    .few ul {
+      justify-content: end;
+    }
+  }
+  a {
+    display: block;
+    cursor: zoom-in;
+  }
+  li img {
+    width: 100%;
+    background: var(--grey-deep);
+  }
+
+  dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: 1rem;
+    border: 0;
+    background: #131313;
+    color: var(--white);
+  }
+  dialog[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    gap: 0.75rem;
+    justify-items: center;
+  }
+  dialog img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    align-self: center;
+    object-fit: contain;
+  }
+  dialog p:empty {
+    display: none;
+  }
+  .controls {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .controls button {
+    min-width: 6.5rem;
+    min-height: 3rem;
+    border: 1px solid #8a8a8a;
+    border-radius: var(--radius);
+    background: none;
+    font-weight: 600;
+  }
+  dialog :focus-visible {
+    outline-color: var(--white);
+  }
+</style>
+
+<script>
+  const section = document.querySelector<HTMLElement>('#work')!;
+  const viewer = section.querySelector<HTMLDialogElement>('[data-viewer]')!;
+  const big = viewer.querySelector<HTMLImageElement>('[data-big]')!;
+  const text = viewer.querySelector<HTMLElement>('[data-text]')!;
+  const links = [...section.querySelectorAll<HTMLAnchorElement>('[data-photo]')];
+  const steps = [...viewer.querySelectorAll<HTMLButtonElement>('[data-step]')];
+  const visible = () => links.filter((l) => !l.closest('li')!.hidden);
+  let current = links[0];
+
+  const show = (link: HTMLAnchorElement) => {
+    current = link;
+    big.removeAttribute('src');
+    big.width = Number(link.dataset.w);
+    big.height = Number(link.dataset.h);
+    big.alt = link.querySelector('img')!.alt;
+    big.src = link.href;
+    text.textContent = link.dataset.caption ?? '';
+    steps.forEach((b) => (b.hidden = visible().length < 2));
+  };
+  const step = (by: number) => {
+    const all = visible();
+    show(all[(all.indexOf(current) + by + all.length) % all.length]);
+  };
+
+  links.forEach((link) =>
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      show(link);
+      viewer.showModal();
+    }),
+  );
+  steps.forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.step))));
+  viewer.querySelector('[data-close]')!.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', (event) => event.target === viewer && viewer.close());
+  viewer.addEventListener('close', () => current.focus());
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight') step(1);
+    if (event.key === 'ArrowLeft') step(-1);
+  });
+  let startX = 0;
+  viewer.addEventListener('touchstart', (e) => (startX = e.changedTouches[0].clientX), { passive: true });
+  viewer.addEventListener('touchend', (e) => {
+    const moved = e.changedTouches[0].clientX - startX;
+    if (Math.abs(moved) > 50) step(moved < 0 ? 1 : -1);
+  });
+
+  const filter = section.querySelector<HTMLElement>('[data-filter]');
+  if (filter) {
+    filter.hidden = false;
+    const buttons = [...filter.querySelectorAll('button')];
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        section.querySelectorAll<HTMLElement>('[data-in]').forEach((li) => {
+          li.hidden = !!button.dataset.album && li.dataset.in !== button.dataset.album;
+        });
+      }),
+    );
+  }
+</script>

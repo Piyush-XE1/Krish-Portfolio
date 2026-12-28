@@ -1,0 +1,265 @@
+---
+import { contact } from '../data/krish';
+import { shoots } from '../data/shoots';
+const first = 'Wedding';
+const formats = ['Photos', 'Video', 'Photos and video'];
+---
+
+<section id="book" aria-labelledby="book-title">
+  <div class="wrap">
+    <div class="top">
+      <h2 id="book-title">What are you planning?</h2>
+      <p>Tap the closest match and add what you know so far. Your message opens in WhatsApp, and Krish replies about the date and the price.</p>
+    </div>
+
+    <form action={`https://wa.me/${contact.phone}`} method="get" data-book>
+      <fieldset class="chart" data-needs-script>
+        <legend class="visually-hidden">Kind of shoot</legend>
+        {
+          shoots.map((s) => (
+            <label style={`--patch:${s.colour};--ink:${s.ink}`}>
+              <input type="radio" value={s.name} checked={s.name === first} data-shoot />
+              <span>{s.name}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+
+      <div class="details">
+        <fieldset data-needs-script>
+          <legend>You need</legend>
+          <div class="formats">
+            {
+              formats.map((f) => (
+                <label>
+                  <input type="radio" value={f} checked={f === 'Photos and video'} data-format />
+                  <span>{f}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <div class="pair" data-needs-script>
+          <label class="field">Date<input type="date" data-date /></label>
+          <label class="field">City or venue<input type="text" maxlength="100" data-place /></label>
+        </div>
+        <label class="field" data-needs-script>Your name<input type="text" autocomplete="name" maxlength="80" data-name /></label>
+        <label class="field">Anything else<textarea name="text" rows="3" maxlength="1000" data-note></textarea></label>
+        <button class="button" type="submit">Send on WhatsApp</button>
+        <p class="call">Rather talk? Call <a href={`tel:+${contact.phone}`}>{contact.phoneLabel}</a></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: var(--section);
+    background: var(--white);
+  }
+  .top {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+  .top p {
+    max-width: 34rem;
+    font-size: 1.1875rem;
+  }
+  form {
+    display: grid;
+    gap: 2rem;
+  }
+
+  /* The chart itself: 24 patches in a black frame, turned upright on phones. */
+  .chart {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(6, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    align-self: start;
+    margin-inline: calc(var(--gutter) * -0.5);
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--black);
+  }
+  .chart label,
+  .formats label {
+    position: relative;
+    cursor: pointer;
+  }
+  input[type='radio'] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .chart span {
+    display: flex;
+    align-items: end;
+    height: 100%;
+    min-height: 5rem;
+    padding: 0.35rem;
+    background: var(--patch);
+    color: var(--ink);
+    font-size: clamp(0.6875rem, 3.2vw, 0.9375rem);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .chart input:checked + span {
+    box-shadow: 0 0 0 4px var(--white), inset 0 0 0 3px var(--black);
+  }
+  .chart input:checked + span::before {
+    content: '';
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    width: 0.95rem;
+    height: 0.5rem;
+    border: solid var(--ink);
+    border-width: 0 0 3px 3px;
+    rotate: -45deg;
+  }
+  .chart input:focus-visible + span {
+    outline: 3px solid #6fb7ff;
+    outline-offset: 4px;
+  }
+
+  .details {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+  }
+  legend,
+  .field {
+    padding: 0;
+    font-weight: 600;
+  }
+  .formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+  }
+  .formats label {
+    flex: 1 1 auto;
+  }
+  .formats span {
+    display: grid;
+    place-items: center;
+    min-height: 3rem;
+    padding: 0.25rem 1rem;
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    font-weight: 600;
+  }
+  .formats input:checked + span {
+    border-color: var(--black);
+    background: var(--black);
+    color: var(--white);
+  }
+  .formats input:focus-visible + span {
+    outline: 3px solid var(--black);
+    outline-offset: 3px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1.25rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .field input,
+  textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0.7rem 0.9rem;
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    font-weight: 400;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .call a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 48rem) {
+    .chart {
+      grid-auto-flow: row;
+      grid-template-rows: none;
+      grid-template-columns: repeat(6, 1fr);
+      gap: clamp(10px, 1vw, 16px);
+      margin: 0;
+      padding: clamp(14px, 1.4vw, 22px);
+    }
+    .chart span {
+      min-height: 0;
+      aspect-ratio: 1;
+      padding: 0.6rem;
+      font-size: clamp(0.875rem, 1.05vw, 1.0625rem);
+    }
+  }
+  @media (min-width: 72rem) {
+    .top {
+      grid-template-columns: 1.7fr 1fr;
+      align-items: end;
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+    form {
+      grid-template-columns: 1.7fr 1fr;
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+  }
+</style>
+
+<!-- Without JavaScript only the message box works, so show only that. -->
+<noscript><style is:inline>[data-needs-script] { display: none !important; }</style></noscript>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-book]');
+  if (form) {
+    const all = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`[data-${name}]`)];
+    const value = (name: string) => form.querySelector<HTMLInputElement>(`[data-${name}]`)!.value.trim();
+    // Named here so that without JavaScript only the message is sent.
+    for (const [name, first] of [['shoot', 'Wedding'], ['format', 'Photos and video']]) {
+      all(name).forEach((radio) => (radio.name = name));
+      all(name).find((radio) => radio.value === first)!.checked = true;
+    }
+    const now = new Date();
+    const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    form.querySelector<HTMLInputElement>('[data-date]')!.min = today;
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const picked = (name: string) => all(name).find((radio) => radio.checked)!.value;
+      const name = value('name');
+      const date = value('date');
+      const lines = [
+        name ? `Hi Krish! This is ${name}.` : 'Hi Krish!',
+        'I’d like to book a shoot.',
+        '',
+        `Shoot: ${picked('shoot')}`,
+        `Need: ${picked('format')}`,
+        date &&
+          `Date: ${new Date(`${date}T12:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`,
+        value('place') && `Place: ${value('place')}`,
+        value('note') && `\n${value('note')}`,
+      ];
+      // Empty answers are left out; the blank third line is on purpose.
+      const text = lines.filter((line, i) => line || i === 2).join('\n');
+      window.open(`${form.action}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    });
+  }
+</script>
